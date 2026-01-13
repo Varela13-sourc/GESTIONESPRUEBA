@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es" class="bg-slate-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDHyBC | Enterprise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { panBlue: { DEFAULT: '#004a99', light: '#0063cc', dark: '#003366' }, accent: { DEFAULT: '#0ea5e9', light: '#38bdf8', dark: '#0284c7' } }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } }</script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .loader { border: 3px solid rgba(0, 74, 153, 0.1); border-top: 3px solid #004a99; border-radius: 50%; width: 40px; height: 40px; animation: spin 0.8s linear infinite; } 
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; transform: translateY(20px); } 
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+    #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); } #sidebar.closed { transform: translateX(-100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07); }
+    .hero-pattern { background-color: #004a99; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath opacity='1' d='M96 95h4v1h-4v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h16v-4h1v4h9v-4h1v4h9v-4h1v4h9v-4h1v4h9v-4h1v4h9v-4h1v4h9v-4h1v4h9v-4h1v4h9v-4h1v4h9v-4h1v4h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9h1v1h-1v9zm-1 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9z'/%3E%3Cpath d='M6 5V0H5v5H0v1h5v94h1V6h94V5H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden selection:bg-panBlue/10 selection:text-panBlue-dark">
+
+  <datalist id="stockSuggestions"></datalist>
+
+  <div id="loginOverlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm bg-white/90 border border-white/40 rounded-3xl shadow-2xl p-8 backdrop-blur-xl">
+      <div class="text-center mb-8">
+        <img src="https://chihuahua.gob.mx/sites/default/atach2/entes/2025-04/LS_2025_SUBSDH_RGB.png" alt="Logo" class="h-16 mx-auto mb-4 object-contain drop-shadow-sm">
+        <h1 class="text-xl font-extrabold text-panBlue-dark tracking-tight">Acceso al Sistema</h1>
+        <p class="text-xs text-slate-500 font-medium mt-2">Versión 16.0 Enterprise</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div class="space-y-2"><input id="loginUser" class="w-full rounded-xl bg-white border-2 border-slate-200 px-4 py-3.5 text-sm outline-none focus:border-panBlue transition font-semibold text-panBlue-dark" placeholder="Usuario" /></div>
+        <div class="space-y-2"><input id="loginPass" type="password" class="w-full rounded-xl bg-white border-2 border-slate-200 px-4 py-3.5 text-sm outline-none focus:border-panBlue transition font-semibold text-panBlue-dark" placeholder="Contraseña" /></div>
+        <button type="submit" class="w-full rounded-xl bg-panBlue hover:bg-panBlue-light text-white font-bold py-3.5 text-sm transition shadow-lg mt-2">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-white/60 backdrop-blur-md hidden transition-all duration-300">
+    <div class="loader mb-4"></div><div class="text-[10px] font-black text-panBlue uppercase tracking-[0.2em] animate-pulse">Cargando...</div>
+  </div>
+
+  <div id="sidebarOverlay" class="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm hidden transition-opacity" onclick="UI.toggleSidebar()"></div>
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl closed flex flex-col border-r border-slate-100/50">
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+      <h2 class="font-black text-panBlue-dark text-lg tracking-tight">Navegación</h2>
+      <button onclick="UI.toggleSidebar()" class="h-8 w-8 rounded-full bg-slate-100 text-slate-400 hover:bg-red-50 hover:text-red-500 transition flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <nav class="flex-1 p-4 space-y-3 overflow-y-auto custom-scrollbar">
+      <button onclick="App.loadDashboard()" class="w-full text-left px-5 py-3.5 rounded-2xl bg-panBlue text-white font-bold shadow-lg shadow-panBlue/20 flex items-center gap-4 hover:bg-panBlue-light transition group relative overflow-hidden"><div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition duration-500"></div><i class="fa-solid fa-chart-pie text-lg"></i> <span class="tracking-tight">Reporte General</span></button>
+      <div class="py-2"><div class="h-px bg-slate-100 w-full"></div></div>
+      <p class="px-5 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-2">Operación</p>
+      <div id="menuModules" class="space-y-1.5"></div>
+    </nav>
+    <div class="p-4 border-t border-slate-100 bg-slate-50/80">
+      <button id="btnLogout" class="w-full px-5 py-3 rounded-2xl border-2 border-slate-200 text-slate-600 font-bold text-xs hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition flex items-center justify-center gap-2"><i class="fa-solid fa-power-off"></i> Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <header class="flex-none bg-white border-b border-slate-200/80 z-30 relative px-6 py-3 flex items-center justify-between backdrop-blur-xl bg-white/80 sticky top-0">
+    <div class="flex items-center gap-6">
+      <button onclick="UI.toggleSidebar()" class="text-slate-500 text-xl hover:bg-slate-100 h-10 w-10 rounded-xl transition flex items-center justify-center border border-slate-100"><i class="fa-solid fa-bars-staggered"></i></button>
+      <img src="https://chihuahua.gob.mx/sites/default/atach2/entes/2025-04/LS_2025_SUBSDH_RGB.png" alt="Logo" class="h-10 object-contain hidden md:block">
+    </div>
+    <div class="flex items-center gap-4 bg-slate-50 pl-4 pr-2 py-1.5 rounded-full border border-slate-100">
+      <div><div id="sessionUser" class="text-xs font-bold text-panBlue-dark text-right"></div><div id="viewTitle" class="text-[9px] text-slate-400 font-bold uppercase tracking-widest text-right">...</div></div>
+      <div class="h-8 w-8 rounded-full bg-panBlue text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-user text-xs"></i></div>
+    </div>
+  </header>
+
+  <main class="flex-1 overflow-y-auto bg-slate-50/50 p-4 md:p-8 scroll-smooth relative custom-scrollbar">
+    
+    <div id="viewDashboard" class="hidden max-w-7xl mx-auto fade-in-up space-y-8 pb-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-2">
+        <div><h1 class="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">Reporte Integral</h1><p class="text-sm text-slate-500 font-medium mt-1">Resumen de operación y análisis político.</p></div>
+        <div class="text-right flex items-center gap-2">
+            <input type="date" id="dashStart" class="text-xs p-2 border rounded-lg" />
+            <span class="text-slate-400">-</span>
+            <input type="date" id="dashEnd" class="text-xs p-2 border rounded-lg" />
+            <button onclick="App.loadDashboard()" class="bg-panBlue text-white text-xs px-3 py-2 rounded-lg hover:bg-panBlue-light"><i class="fa-solid fa-filter"></i></button>
+        </div>
+      </div>
+      <div class="hero-pattern rounded-[2.5rem] p-8 md:p-10 text-white shadow-2xl shadow-panBlue/20 relative overflow-hidden group">
+        <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-3 opacity-90"><div class="h-8 w-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-coins"></i></div><span class="text-sm font-bold uppercase tracking-widest">Inversión Comprobada</span></div>
+            <p id="kpiMontoDash" class="text-5xl md:text-6xl font-black tracking-tighter">$0.00</p>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="glass-card p-6 rounded-3xl relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+          <p class="text-xs font-extrabold text-slate-400 uppercase tracking-widest relative z-10">Total Gestiones</p>
+          <p id="kpiTotalDash" class="text-4xl font-black text-slate-800 mt-2 relative z-10">0</p>
+        </div>
+        <div class="glass-card p-6 rounded-3xl relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+          <p class="text-xs font-extrabold text-amber-600/70 uppercase tracking-widest relative z-10">Entregadas</p>
+          <p id="kpiEntregadasDash" class="text-4xl font-black text-amber-600 mt-2 relative z-10">0</p>
+        </div>
+        <div class="glass-card p-6 rounded-3xl relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+          <p class="text-xs font-extrabold text-emerald-600/70 uppercase tracking-widest relative z-10">Comprobadas</p>
+          <p id="kpiConcluidasDash" class="text-4xl font-black text-emerald-600 mt-2 relative z-10">0</p>
+        </div>
+        <div class="glass-card p-6 rounded-3xl relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+          <p class="text-xs font-extrabold text-red-500/70 uppercase tracking-widest relative z-10">Pendientes</p>
+          <p id="kpiPendientesDash" class="text-4xl font-black text-red-500 mt-2 relative z-10">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden flex flex-col h-[400px]">
+          <div class="p-6 border-b border-slate-100 bg-slate-50/80 flex justify-between items-center"><h3 class="font-bold text-slate-700 text-lg">Distribución Política</h3></div>
+          <div class="p-4 flex-1 relative">
+            <canvas id="chartPartidos"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden flex flex-col h-[400px]">
+          <div class="p-6 border-b border-slate-100 bg-slate-50/80 flex justify-between items-center"><h3 class="font-bold text-slate-700 text-lg">Origen de Solicitudes</h3></div>
+          <div class="p-4 flex-1 relative">
+             <canvas id="chartOrigen"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+          <div class="p-6 border-b border-slate-100 bg-slate-50/80"><h3 class="font-bold text-red-500 text-lg flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> Pendientes de Comprobar</h3></div>
+          <table class="w-full text-sm text-left"><tbody id="tableFaltantes" class="divide-y divide-slate-100 text-slate-600"></tbody></table>
+      </div>
+    </div>
+
+    <div id="viewTable" class="max-w-[1400px] mx-auto space-y-6 fade-in-up hidden">
+      <div class="flex flex-col md:flex-row gap-4 justify-between bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-1 gap-2 items-center bg-slate-50 px-2 rounded-xl border border-slate-200 focus-within:border-panBlue/50 focus-within:bg-white transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 ml-2"></i>
+          <input id="searchInput" class="bg-transparent border-none text-sm w-full outline-none text-slate-700 font-semibold py-2.5 placeholder:text-slate-400 placeholder:font-medium" placeholder="Buscar..." />
+          <div class="h-6 w-px bg-slate-200 mx-1"></div>
+          <select id="filterStatus" class="bg-transparent text-[11px] font-bold text-slate-500 outline-none hover:text-panBlue cursor-pointer py-2 pr-2 uppercase tracking-wider"><option value="">TODO</option><option>RECIBIDA</option><option>EN PROCESO</option><option>ENTREGADO</option><option>COMPROBADA</option><option>CANCELADA</option></select>
+          <button id="btnRefresh" class="h-9 w-9 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-panBlue hover:border-panBlue transition flex items-center justify-center shadow-sm"><i class="fa-solid fa-rotate text-xs"></i></button>
+        </div>
+        <button id="btnNew" class="h-12 md:h-auto px-6 rounded-xl bg-panBlue hover:bg-panBlue-light text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-panBlue/20 hover:-translate-y-0.5 active:translate-y-0"><i class="fa-solid fa-plus"></i> <span class="uppercase tracking-wider">Nuevo</span></button>
+      </div>
+      <div id="statsGrid" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+      <div class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden shadow-xl shadow-slate-200/40 min-h-[400px] flex flex-col">
+        <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/80">
+          <div class="flex items-center gap-3"><div class="h-8 w-8 rounded-lg bg-panBlue/10 text-panBlue flex items-center justify-center"><i class="fa-solid fa-list-check"></i></div><h3 class="font-bold text-sm text-slate-700 uppercase tracking-wider">Registros</h3></div>
+          <span id="tableCount" class="text-[10px] font-extrabold bg-white text-slate-500 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm">0 ITEMS</span>
+        </div>
+        <div class="flex-1 overflow-x-auto relative">
+            <table class="w-full text-sm text-left border-collapse"><thead class="bg-slate-50/90 text-slate-400 text-[10px] uppercase font-extrabold tracking-[0.15em] border-b border-slate-200 sticky top-0 z-10 backdrop-blur-sm"><tr id="tableHeaderRow"></tr></thead><tbody id="tableBody" class="divide-y divide-slate-100 text-slate-600 font-medium"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="modalForm" class="fixed inset-0 z-[60] hidden px-4 py-6 md:p-8">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-md transition-opacity" onclick="UI.closeModal('modalForm')"></div>
+    <div class="pointer-events-auto w-full max-w-5xl bg-white rounded-[2.5rem] shadow-2xl flex flex-col max-h-full fade-in-up overflow-hidden relative z-10 border border-white/50">
+        <div class="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/80 backdrop-blur-md z-20">
+          <div class="flex items-center gap-4">
+              <div class="h-12 w-12 rounded-2xl bg-panBlue/10 text-panBlue flex items-center justify-center shadow-sm border border-panBlue/20"><i class="fa-solid fa-file-pen text-xl"></i></div>
+              <div><h2 id="formTitle" class="text-xl font-black text-slate-800 tracking-tight leading-none">Gestión</h2><p class="text-xs text-slate-500 font-medium mt-1.5">Detalles del registro.</p></div>
+          </div>
+          <button onclick="UI.closeModal('modalForm')" class="h-10 w-10 rounded-full bg-white border-2 border-slate-100 hover:bg-red-50 hover:border-red-100 hover:text-red-500 transition flex items-center justify-center group"><i class="fa-solid fa-xmark text-lg text-slate-400 group-hover:text-red-500 transition"></i></button>
+        </div>
+        <div class="p-8 overflow-y-auto space-y-8 custom-scrollbar bg-white/80 backdrop-blur-xl flex-1 z-10">
+          <form id="dynamicForm" class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-6 content-start"></form>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="border-2 border-slate-100 rounded-3xl p-6 bg-slate-50/50 shadow-sm"><div class="flex justify-between items-center mb-5"><h4 class="font-bold text-sm text-slate-700">Insumos</h4><button type="button" id="btnAddItem" class="text-[10px] font-bold bg-white hover:bg-panBlue hover:text-white px-3 py-2 rounded-full border-2 border-slate-100 text-slate-500 transition shadow-sm uppercase tracking-wider"><i class="fa-solid fa-plus"></i> Agregar</button></div><div id="itemsContainer" class="space-y-3"></div></div>
+            <div class="border-2 border-slate-100 rounded-3xl p-6 bg-slate-50/50 shadow-sm"><h4 class="font-bold text-sm text-slate-700 mb-5">Evidencia</h4><input id="evidFile" type="file" class="block w-full text-xs text-slate-500 mb-4 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-panBlue file:text-white hover:file:bg-panBlue-light cursor-pointer"/><select id="evidType" class="bg-white border-2 border-slate-200 text-xs rounded-xl px-4 py-3 text-slate-700 outline-none w-full uppercase font-bold"><option value="FOTO">FOTOGRAFÍA</option><option value="OFICIO">OFICIO / DOC</option></select><div id="existingEvidList" class="mt-4 flex flex-wrap gap-2"></div></div>
+          </div>
+          <div id="sectionComprobacion" class="hidden border-2 border-emerald-500/20 bg-emerald-50/30 rounded-3xl p-6 transition-all shadow-sm">
+            <div class="flex items-center gap-3 mb-6 text-emerald-800 border-b border-emerald-200/60 pb-4"><h4 class="font-bold text-base">Cierre y Comprobación</h4></div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div class="col-span-1"><label class="block text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest mb-2 ml-1">Monto ($)</label><input id="cMonto" type="number" step="0.01" class="w-full bg-white border-2 border-emerald-100 rounded-xl px-4 py-3 text-sm text-emerald-900 focus:border-emerald-500 outline-none font-bold" placeholder="0.00" /></div>
+              <div class="col-span-1"><label class="block text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest mb-2 ml-1">Proveedor</label><input id="cProveedor" type="text" class="w-full bg-white border-2 border-emerald-100 rounded-xl px-4 py-3 text-sm text-emerald-900 focus:border-emerald-500 outline-none font-semibold" /></div>
+              <div class="col-span-1"><label class="block text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest mb-2 ml-1">No. Expedientes</label><input id="cExpedientes" type="number" class="w-full bg-white border-2 border-emerald-100 rounded-xl px-4 py-3 text-sm text-emerald-900 focus:border-emerald-500 outline-none font-bold" value="1" /></div>
+              <div class="col-span-1"><label class="block text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest mb-2 ml-1">Cant. Real</label><input id="cCantEntregada" type="number" class="w-full bg-white border-2 border-emerald-100 rounded-xl px-4 py-3 text-sm text-emerald-900 focus:border-emerald-500 outline-none font-bold" placeholder="Auto" /></div>
+              <div class="col-span-4 mt-2"><label class="block text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest mb-2 ml-1">Evidencia Entrega</label><input id="evidFileComprobacion" type="file" class="block w-full text-xs text-emerald-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-700 hover:file:bg-emerald-200 cursor-pointer"/></div>
+            </div>
+          </div>
+        </div>
+        <div class="px-8 py-5 border-t border-slate-200/80 bg-slate-50/90 backdrop-blur-md flex justify-end gap-4 z-20">
+          <button onclick="UI.closeModal('modalForm')" class="px-6 py-3 rounded-xl border-2 border-slate-300 text-slate-500 font-bold text-xs uppercase tracking-widest transition hover:bg-slate-100">Cancelar</button>
+          <button id="btnSaveForm" class="px-8 py-3 rounded-xl bg-panBlue hover:bg-panBlue-light text-white font-bold text-xs uppercase tracking-widest shadow-lg flex items-center gap-3 transition active:scale-95"><i class="fa-solid fa-floppy-disk text-sm"></i> Guardar Registro</button>
+        </div>
+      </div>
+  </div>
+
+<script>
+const CONFIG = {
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    // PEGA AQUÍ TU URL DEL APPS SCRIPT:
+    API_URL: "https://script.google.com/macros/s/AKfycbwKZs6s1Vvv9snB4_3NVHJoTdu6Pa1IFXVlXWOjnd08ED0tfB7VOd4JLj-mXSWQl9X-/exec", 
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    USERS_LOCAL: { "Varela13":{pass:"Varela13@2025!",role:"Admin"}, "admin":{pass:"123",role:"Dev"} },
+    VIEWS: [ {id:'ciudadano',label:'Ciudadanos',icon:'fa-users'}, {id:'diputado',label:'Diputados',icon:'fa-landmark'}, {id:'municipio',label:'Municipios',icon:'fa-city'}, {id:'actor_social',label:'Actores',icon:'fa-people-group'}, {id:'comprobacion',label:'Comprobación',icon:'fa-receipt'}, {id:'inventario',label:'Inventario',icon:'fa-warehouse'} ]
+};
+let CATALOGOS = {};
+const CHARTS = { partidos: null, origen: null };
+
+const Store={session:null,currentView:'dashboard',data:[],stats:{},isEditMode:false,currentEditId:null,lastStockSummary:[]};
+const API={async request(p){try{const r=await fetch(CONFIG.API_URL,{method:"POST",body:JSON.stringify(p)});return await r.json();}catch(e){console.error(e);return{ok:false,message:"Error de red"};}}};
+const UI={
+    init(){ 
+        this.renderMenu(); 
+        const s=localStorage.getItem("gs160_prod");
+        if(s){Store.session=JSON.parse(s);this.showApp();}
+        else document.getElementById('loginOverlay').classList.remove('hidden'); 
+        document.getElementById('loginForm').onsubmit=this.handleLogin;
+        document.getElementById('btnLogout').onclick=()=>{localStorage.removeItem("gs160_prod");location.reload();};
+        document.getElementById('btnNew').onclick=()=>App.openForm(); 
+        document.getElementById('btnSaveForm').onclick=()=>App.saveForm();
+        document.getElementById('btnAddItem').onclick=()=>this.appendItemRow();
+        document.getElementById('btnRefresh').onclick=()=>App.fetchData();
+        document.getElementById('filterStatus').onchange=()=>App.fetchData();
+        document.getElementById('searchInput').onkeydown=(e)=>{if(e.key==='Enter')App.doSearch();};
+        document.addEventListener('change',(e)=>{if(e.target.id==='fEstatus')document.getElementById('sectionComprobacion').classList.toggle('hidden',e.target.value!=='COMPROBADA');});
+    },
+    handleLogin(e){
+        e.preventDefault(); const u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value;
+        if(CONFIG.USERS_LOCAL[u] && CONFIG.USERS_LOCAL[u].pass===p){
+             Store.session={user:u,role:CONFIG.USERS_LOCAL[u].role};
+             localStorage.setItem("gs160_prod",JSON.stringify(Store.session)); UI.showApp();
+        } else {
+             API.request({tipoRegistro:"LOGIN", user:u, pass:p}).then(r=>{
+                 if(r.ok){ Store.session=r.session; localStorage.setItem("gs160_prod",JSON.stringify(r.session)); UI.showApp(); }
+                 else alert("Credenciales incorrectas");
+             });
+        }
+    },
+    async showApp(){
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('sessionUser').textContent=Store.session.user;
+        try {
+            const r = await API.request({tipoRegistro:"GET_CATALOGOS"});
+            if(r.ok && r.catalogos){
+                CATALOGOS = { DIPUTADOS_FEDERALES:{}, DIPUTADOS_LOCALES:{}, MUNICIPIOS:{} };
+                r.catalogos.forEach(c => {
+                    if(c.type==='DIP_FED') CATALOGOS.DIPUTADOS_FEDERALES[c.name] = c.detail;
+                    if(c.type==='DIP_LOC') CATALOGOS.DIPUTADOS_LOCALES[c.name] = c.detail;
+                    if(c.type==='MUNICIPIO') CATALOGOS.MUNICIPIOS[c.name] = c.detail;
+                });
+            }
+        } catch(e){}
+        App.loadDashboard();
+    },
+    renderMenu(){
+        const c=document.getElementById('menuModules');
+        c.innerHTML=CONFIG.VIEWS.map(v=>`<button onclick="App.changeView('${v.id}')" class="w-full text-left px-4 py-3 rounded-2xl text-slate-600 hover:bg-slate-50 hover:text-panBlue font-bold text-sm transition flex items-center gap-3 group"><i class="fa-solid ${v.icon} w-5 text-slate-400 group-hover:text-panBlue transition"></i> ${v.label}</button>`).join('');
+    },
+    toggleSidebar(){ document.getElementById('sidebar').classList.toggle('closed'); document.getElementById('sidebarOverlay').classList.toggle('hidden'); },
+    toggleLoader(s){ document.getElementById('loadingOverlay').classList.toggle('hidden',!s); },
+    
+    renderStats(rows){
+        const c=document.getElementById('statsGrid');
+        if(Store.currentView==='inventario') {
+            const stockSummary = Store.lastStockSummary || [];
+            if(stockSummary.length === 0){ c.innerHTML=`<div class="col-span-full text-center text-slate-400 p-4 font-medium italic">Sin inventario registrado</div>`; return; }
+            c.className = "grid grid-cols-2 md:grid-cols-4 gap-4";
+            c.innerHTML = stockSummary.map(i => {
+                return `<div class="bg-white border border-slate-200 p-5 rounded-[1.5rem] flex flex-col shadow-md relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+                    <span class="text-[10px] uppercase text-slate-400 font-extrabold tracking-widest truncate z-10 relative mb-1">${i.name}</span>
+                    <span class="text-3xl font-black mt-1 z-10 relative text-panBlue">${i.qty}</span>
+                    <i class="fa-solid fa-box absolute -right-4 -bottom-4 text-7xl text-slate-100 z-0 group-hover:text-panBlue/5 transition transform rotate-12"></i>
+                </div>`;
+            }).join('');
+            return;
+        }
+        
+        const total = rows.length;
+        const today = rows.filter(r => (r.Fecha_Recepcion||'').split('T')[0] === new Date().toISOString().split('T')[0]).length;
+        const entregadas = rows.filter(r => r.Estatus_Actual === 'ENTREGADO').length;
+        const comprobadas = rows.filter(r => r.Estatus_Actual === 'COMPROBADA' || r.Estatus_Actual === 'CONCLUIDA').length;
+        const pendientes = rows.filter(r => r.Estatus_Actual === 'PENDIENTE' || r.Estatus_Actual === 'RECIBIDA').length;
+        const cls="bg-white border border-slate-200/80 p-4 rounded-[2rem] flex flex-col shadow-lg shadow-slate-100 relative overflow-hidden group hover:-translate-y-1 transition duration-300";
+        const tit="text-[9px] uppercase text-slate-400 font-extrabold tracking-widest truncate z-10 relative mb-1"; const num="text-2xl font-black mt-1 z-10 relative tracking-tight";
+        c.className = "grid grid-cols-2 md:grid-cols-5 gap-3";
+        c.innerHTML=`
+            <div class="${cls}"><span class="${tit}">Total</span><span class="${num} text-slate-800">${total}</span></div>
+            <div class="${cls}"><span class="${tit} text-panBlue">Hoy</span><span class="${num} text-panBlue">${today}</span></div>
+            <div class="${cls}"><span class="${tit} text-amber-600">Pendientes</span><span class="${num} text-amber-500">${pendientes}</span></div>
+            <div class="${cls}"><span class="${tit} text-orange-600">Entregadas</span><span class="${num} text-orange-500">${entregadas}</span></div>
+            <div class="${cls}"><span class="${tit} text-emerald-600">Comprobadas</span><span class="${num} text-emerald-500">${comprobadas}</span></div>`;
+    },
+
+    updateStockList(items){ const dl = document.getElementById('stockSuggestions'); dl.innerHTML = '';
+        if(items && items.length) items.forEach(i => dl.insertAdjacentHTML('beforeend', `<option value="${i.name}">Stock: ${i.qty}</option>`)); },
+    mkInp(l,id,v,cl='',t='text'){ return `<div class="${cl}"><label class="block text-[10px] font-extrabold text-slate-500 mb-2 ml-1 uppercase tracking-widest">${l}</label><input id="${id}" type="${t}" value="${v||''}" class="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:border-panBlue focus:ring-1 focus:ring-panBlue outline-none transition font-semibold placeholder:text-slate-300 shadow-sm focus:shadow-md"/></div>`;
+    },
+    
+    buildForm(isInv, d={}){
+        const f=document.getElementById('dynamicForm');f.innerHTML='';
+        const view = Store.currentView;
+        if(isInv){ f.innerHTML=`<div class="md:col-span-3"><label class="block text-[10px] font-extrabold text-slate-500 mb-2 ml-1 uppercase tracking-widest">Tipo Movimiento</label><select id="fInvTipo" class="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:border-panBlue outline-none font-bold transition cursor-pointer"><option>ENTRADA</option><option>SALIDA</option></select></div>`+this.mkInp('Área / Destino','fInvArea',d.Inv_Area,'text','md:col-span-3');
+        } 
+        else {
+            f.innerHTML=this.mkInp('Fecha Solicitud','fFecha',d.Fecha_Recepcion||new Date().toISOString().split('T')[0],'','date')+this.mkInp('Canal de Entrada','fCanal',d.Canal_Entrada,'text','col-span-1')+`<div class="col-span-1"><label class="block text-[10px] font-extrabold text-slate-500 mb-2 ml-1 uppercase tracking-widest">Estatus Actual</label><select id="fEstatus" class="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:border-panBlue outline-none transition font-bold cursor-pointer uppercase tracking-wider"><option>RECIBIDA</option><option>EN PROCESO</option><option>PENDIENTE</option><option>ENTREGADO</option><option>COMPROBADA</option><option>CANCELADA</option></select></div>`;
+            if(view === 'diputado') {
+                const fed = Object.keys(CATALOGOS.DIPUTADOS_FEDERALES).map(k => `<option value="${k}">${k}</option>`).join('');
+                const loc = Object.keys(CATALOGOS.DIPUTADOS_LOCALES).map(k => `<option value="${k}">${k}</option>`).join('');
+                f.innerHTML+= `<div class="md:col-span-2"><label class="block text-[10px] font-extrabold text-slate-500 mb-2 ml-1 uppercase tracking-widest">Diputado(a)</label><select id="fNombre" onchange="const f=CATALOGOS.DIPUTADOS_FEDERALES[this.value]; const l=CATALOGOS.DIPUTADOS_LOCALES[this.value]; document.getElementById('fMunicipio').value = f || l || ''" class="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:border-panBlue outline-none font-bold transition cursor-pointer"><option value="">-- SELECCIONAR --</option><optgroup label="--- FEDERALES ---" class="font-extrabold text-panBlue">${fed}</optgroup><optgroup label="--- LOCALES ---" class="font-extrabold text-panBlue">${loc}</optgroup></select></div>`+this.mkInp('Distrito / Partido (Automático)','fMunicipio',d.Municipio,'','text');
+            } else if (view === 'municipio') {
+                const opts = Object.keys(CATALOGOS.MUNICIPIOS).map(k => `<option value="${k}">${k}</option>`).join('');
+                f.innerHTML+= `<div class="col-span-1"><label class="block text-[10px] font-extrabold text-slate-500 mb-2 ml-1 uppercase tracking-widest">Municipio</label><select id="fMunicipio" onchange="document.getElementById('fNombre').value = CATALOGOS.MUNICIPIOS[this.value] || ''" class="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:border-panBlue outline-none font-bold transition cursor-pointer"><option value="">-- SELECCIONAR --</option>${opts}</select></div>`+this.mkInp('Presidente Municipal (Automático)','fNombre',d.Nombre_Solicitante,'text','md:col-span-2');
+            } else if (view === 'actor_social') {
+                const optsActor = ["Asociaciones Civiles", "Líderes de Colonia", "Presidentes Seccionales", "Entidades Educativas", "Entidades Gubernamentales", "Sindicato", "Otro"].map(o => `<option value="${o}">${o}</option>`).join('');
+                f.innerHTML += this.mkInp('Nombre del Actor / Representante','fNombre',d.Nombre_Solicitante,'text','md:col-span-2')+`<div class="col-span-1"><label class="block text-[10px] font-extrabold text-slate-500 mb-2 ml-1 uppercase tracking-widest">Clasificación</label><select id="fMunicipio" class="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:border-panBlue outline-none font-bold transition cursor-pointer"><option value="">-- SELECCIONAR --</option>${optsActor}</select></div>`;
+            } else { f.innerHTML+=this.mkInp('Nombre Solicitante','fNombre',d.Nombre_Solicitante,'text','md:col-span-2')+this.mkInp('Municipio','fMunicipio',d.Municipio,'text','col-span-1'); }
+            f.innerHTML+=this.mkInp('Teléfono','fTelefono',d.Telefono_Solicitante,'text','col-span-1')+this.mkInp('Colonia','fColonia',d.Colonia)+this.mkInp('Sección','fSeccion',d.Seccion)+`<div class="md:col-span-3"><label class="block text-[10px] font-extrabold text-slate-500 mb-2 ml-1 uppercase tracking-widest">Descripción de la Necesidad</label><textarea id="fDesc" rows="3" class="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:border-panBlue focus:ring-1 focus:ring-panBlue outline-none transition font-medium placeholder:text-slate-300 shadow-sm resize-none">${d.Descripcion_Necesidad||''}</textarea></div>`;
+            setTimeout(()=>{ document.getElementById('fEstatus').value=d.Estatus_Actual||'RECIBIDA'; if(d.Nombre_Solicitante) document.getElementById('fNombre').value=d.Nombre_Solicitante; if(d.Municipio) document.getElementById('fMunicipio').value=d.Municipio; if(d.Comprobacion_Cantidad_Entregada) document.getElementById('cCantEntregada').value=d.Comprobacion_Cantidad_Entregada; },50);
+        }
+    },
+
+    appendItemRow(i={}){document.getElementById('itemsContainer').insertAdjacentHTML('beforeend',`<div class="flex gap-3 item-row bg-white p-3 rounded-2xl border-2 border-slate-100 shadow-sm items-center group hover:border-panBlue/30 transition"><div class="flex-[3]"><input list="stockSuggestions" placeholder="Nombre del ítem..." value="${i.Item||''}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-700 font-bold outline-none focus:border-panBlue focus:bg-white transition item-name"></div><div class="flex-1"><input placeholder="Cant." type="number" value="${i.Cantidad||''}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 font-bold text-center outline-none focus:border-panBlue focus:bg-white transition item-qty"></div><div class="flex-1"><input placeholder="Unidad" value="${i.Unidad||'pza'}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-500 text-center outline-none focus:border-panBlue focus:bg-white transition item-unit"></div><button onclick="this.parentElement.remove()" class="h-9 w-9 rounded-xl bg-red-50 text-red-400 hover:bg-red-500 hover:text-white flex items-center justify-center transition shadow-sm"><i class="fa-solid fa-trash-can text-xs"></i></button></div>`);},
+    collectItems(){return Array.from(document.querySelectorAll('.item-row')).map(r=>({Item:r.querySelector('.item-name').value,Cantidad:r.querySelector('.item-qty').value,Unidad:r.querySelector('.item-unit').value})).filter(x=>x.Item&&x.Cantidad);},
+    closeModal(id){document.getElementById(id).classList.add('hidden');},
+
+    renderEvidenceFiles(files){
+       const c = document.getElementById('existingEvidList');
+       c.innerHTML='';
+       if(!files || !files.length) { c.innerHTML='<span class="text-xs text-slate-400 font-medium italic pl-2">Sin archivos adjuntos.</span>'; return; }
+       files.forEach(f=>{
+          const color = f.type==='COMPROBACION'?'bg-emerald-50 text-emerald-600 border-emerald-100':(f.type==='FOTO'?'bg-blue-50 text-blue-600 border-blue-100':'bg-amber-50 text-amber-600 border-amber-100');
+          const icon = f.type==='COMPROBACION'?'fa-circle-check':(f.type==='FOTO'?'fa-image':'fa-file-lines');
+          c.insertAdjacentHTML('beforeend', `<a href="${f.url}" target="_blank" class="px-3 py-2 rounded-xl border ${color} hover:shadow-md transition flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider group"><i class="fa-solid ${icon}"></i> Ver ${f.type}</a>`);
+       });
+    },
+
+    async deleteRow(id){
+        if(!confirm("¿Estás seguro de ELIMINAR este registro? Se moverá a la papelera.")) return;
+        UI.toggleLoader(true);
+        try {
+            const r = await API.request({tipoRegistro:"ELIMINAR", id: id, view: Store.currentView, user: Store.session.user});
+            if(r.ok){ alert("Registro eliminado"); App.fetchData(); }
+            else { alert("Error al eliminar: " + r.message); }
+        } catch(e){ alert("Error de red"); }
+        finally { UI.toggleLoader(false); }
+    }
+};
+
+const App = {
+    async loadDashboard(){
+        UI.toggleLoader(true); document.getElementById('viewTable').classList.add('hidden'); document.getElementById('viewDashboard').classList.remove('hidden'); document.getElementById('sidebar').classList.add('closed');
+        document.getElementById('sidebarOverlay').classList.add('hidden'); document.getElementById('viewTitle').textContent = "DASHBOARD EJECUTIVO";
+        
+        const start = document.getElementById('dashStart').value;
+        const end = document.getElementById('dashEnd').value;
+
+        try { 
+            const r = await API.request({tipoRegistro:"DASHBOARD_STATS", startDate: start, endDate: end});
+            if(r && r.ok) { 
+                const s = r.stats; 
+                const pend = s.total - s.concluidas; 
+                
+                document.getElementById('kpiTotalDash').textContent = s.total; 
+                document.getElementById('kpiConcluidasDash').textContent = s.concluidas;
+                document.getElementById('kpiEntregadasDash').textContent = s.entregadas; 
+                document.getElementById('kpiPendientesDash').textContent = pend;
+                document.getElementById('kpiMontoDash').textContent = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN', minimumFractionDigits: 2}).format(s.monto);
+
+                // --- CHART.JS IMPLEMENTATION ---
+                const ctxP = document.getElementById('chartPartidos').getContext('2d');
+                if(CHARTS.partidos) CHARTS.partidos.destroy();
+                
+                const labelsP = s.topParties.map(p => p[0]);
+                const dataP = s.topParties.map(p => p[1]);
+                
+                CHARTS.partidos = new Chart(ctxP, {
+                    type: 'bar',
+                    data: {
+                        labels: labelsP,
+                        datasets: [{ label: 'Solicitudes', data: dataP, backgroundColor: '#004a99', borderRadius: 5 }]
+                    },
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } } } }
+                });
+
+                const ctxO = document.getElementById('chartOrigen').getContext('2d');
+                if(CHARTS.origen) CHARTS.origen.destroy();
+                
+                const labelsO = Object.keys(s.origen);
+                const dataO = Object.values(s.origen);
+
+                CHARTS.origen = new Chart(ctxO, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labelsO,
+                        datasets: [{ data: dataO, backgroundColor: ['#0ea5e9', '#004a99', '#f59e0b', '#10b981'], borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 8 } } } }
+                });
+
+                // Tabla Pendientes
+                const fHTML = s.faltantes.map(f=>`<tr class="border-b border-slate-50"><td class="px-6 py-3 font-mono text-xs font-bold text-orange-500">${f[0]}</td><td class="px-6 py-3 text-xs font-bold text-slate-700">${f[1]}</td><td class="px-6 py-3 text-xs text-slate-400">${f[2]}</td></tr>`).join('');
+                document.getElementById('tableFaltantes').innerHTML = fHTML || '<tr><td colspan="3" class="px-6 py-4 text-xs text-emerald-500 font-bold text-center">Todo comprobado.</td></tr>';
+            } 
+        } catch(e){ console.error(e); } 
+        finally { UI.toggleLoader(false); }
+    },
+    async changeView(id){ Store.currentView = id; document.getElementById('viewDashboard').classList.add('hidden'); document.getElementById('viewTable').classList.remove('hidden'); document.getElementById('sidebar').classList.add('closed'); document.getElementById('sidebarOverlay').classList.add('hidden'); document.getElementById('viewTitle').textContent = CONFIG.VIEWS.find(v=>v.id===id).label.toUpperCase();
+    this.fetchData(); },
+    async fetchData(){ UI.toggleLoader(true); try { const r = await API.request({tipoRegistro:"LISTA", view:Store.currentView, status:document.getElementById('filterStatus').value});
+    if(r && r.ok){ Store.data = r.rows; Store.lastStockSummary = r.stockSummary; this.renderTable(r.rows); UI.renderStats(r.rows); UI.updateStockList(r.stockSummary); document.getElementById('tableCount').textContent = r.rows.length + " ITEMS";
+    } } catch(e){ alert("Error de carga"); } finally { UI.toggleLoader(false); } },
+    renderTable(rows){
+        const isInv = Store.currentView==='inventario', isComp = Store.currentView==='comprobacion';
+        let heads = [];
+        if(isInv) heads = ['FECHA','TIPO','ÁREA/DESTINO','ITEMS RESUMEN','USUARIO','ACCIONES']; else if(isComp) heads = ['FOLIO','FECHA','BENEFICIARIO','APOYO ENTREGADO','EXP.','ESTATUS']; else heads = ['FOLIO','FECHA','SOLICITANTE','DETALLE NECESIDAD','ESTATUS','ACCIONES'];
+        document.getElementById('tableHeaderRow').innerHTML = heads.map(h=>`<th class="px-6 py-4 first:rounded-tl-2xl last:rounded-tr-2xl">${h}</th>`).join('');
+        let html = '';
+        if(rows.length === 0) html = `<tr><td colspan="${heads.length}" class="p-8 text-center text-slate-400 font-bold italic bg-slate-50/50">No se encontraron registros disponibles.</td></tr>`;
+        else { rows.forEach(r => { const bg = r.Estatus_Actual==='COMPROBADA'?'bg-emerald-100/50 text-emerald-700 border-emerald-200':(r.Estatus_Actual==='ENTREGADO'?'bg-orange-100/50 text-orange-700 border-orange-200':'bg-slate-100/50 text-slate-600 border-slate-200'); const badge = `<span class="px-3 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider border ${bg}">${r.Estatus_Actual||'PENDIENTE'}</span>`; if(isInv) { html += `<tr class="border-b border-slate-100 hover:bg-slate-50 transition"><td class="px-6 py-4 text-xs font-mono text-slate-500">${r.Timestamp?r.Timestamp.split('T')[0]:''}</td><td class="px-6 py-4 text-xs font-extrabold ${r.Inv_Mov_Type==='ENTRADA'?'text-emerald-600':'text-amber-600'}">${r.Inv_Mov_Type}</td><td class="px-6 py-4 text-xs font-bold text-slate-700">${r.Inv_Area||'-'}</td><td class="px-6 py-4 text-xs truncate max-w-[200px] text-slate-500">${r.Inv_Items_JSON}</td><td class="px-6 py-4 text-xs font-bold text-slate-400">${r.Usuario_Crea}</td><td class="px-6 py-4 flex gap-2"><button onclick='App.openEdit(${JSON.stringify(r)})' class="h-8 w-8 rounded-full bg-slate-100 hover:bg-panBlue hover:text-white flex items-center justify-center transition shadow-sm"><i class="fa-solid fa-pen text-xs"></i></button><button onclick='App.deleteRow("${r.Id_Gestion}")' class="h-8 w-8 rounded-full bg-red-50 hover:bg-red-500 hover:text-white flex items-center justify-center transition shadow-sm"><i class="fa-solid fa-trash text-xs"></i></button></td></tr>`;
+        } else if(isComp) { const apoyo = (r.Comprobacion_Monto && parseFloat(r.Comprobacion_Monto)>0) ? `<span class="text-emerald-600 font-black">${new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(r.Comprobacion_Monto)}</span>` : "EN ESPECIE (Insumos)";
+        html += `<tr class="border-b border-slate-100 hover:bg-slate-50 transition"><td class="px-6 py-4 font-mono text-xs font-black text-panBlue">${r.Id_Gestion}</td><td class="px-6 py-4 text-xs font-bold">${r.Fecha_Recepcion?r.Fecha_Recepcion.split('T')[0]:''}</td><td class="px-6 py-4 font-bold text-xs text-slate-700">${r.Nombre_Solicitante}</td><td class="px-6 py-4 text-xs font-bold">${apoyo}</td><td class="px-6 py-4 text-xs text-center font-bold">${r.Comprobacion_Expedientes||'1'}</td><td class="px-6 py-4">${badge}</td></tr>`;
+        } else { html += `<tr class="border-b border-slate-100 hover:bg-white transition group"><td class="px-6 py-4 font-mono text-xs font-black text-panBlue group-hover:text-panBlue-light transition">${r.Id_Gestion}</td><td class="px-6 py-4 text-xs font-bold text-slate-500">${r.Fecha_Recepcion?r.Fecha_Recepcion.split('T')[0]:''}</td><td class="px-6 py-4 font-bold text-xs text-slate-700">${r.Nombre_Solicitante}</td><td class="px-6 py-4 text-xs text-slate-500 truncate max-w-[250px] font-medium">${r.Descripcion_Necesidad||'-'}</td><td class="px-6 py-4">${badge}</td><td class="px-6 py-4"><button onclick='App.openEdit(${JSON.stringify(r)})' class="h-8 px-4 rounded-full bg-white border-2 border-slate-200 text-slate-500 font-bold text-[10px] uppercase tracking-wider hover:bg-panBlue hover:text-white hover:border-panBlue transition shadow-sm flex items-center gap-2"><i class="fa-solid fa-pen"></i> Editar</button></td></tr>`;
+        } }); }
+        document.getElementById('tableBody').innerHTML = html;
+    },
+    async doSearch(){ UI.toggleLoader(true);
+    try{ const r = await API.request({tipoRegistro:"CONSULTA", query:document.getElementById('searchInput').value.trim(), view:Store.currentView}); if(r && r.ok) this.renderTable(r.rows); } catch(e){} finally { UI.toggleLoader(false); } },
+    openForm(){ Store.isEditMode=false; UI.buildForm(Store.currentView==='inventario'); document.getElementById('modalForm').classList.remove('hidden'); document.getElementById('itemsContainer').innerHTML=''; UI.appendItemRow(); document.getElementById('existingEvidList').innerHTML=''; },
+    
+    async openEdit(r){ Store.isEditMode=true;
+    Store.currentEditId=r.Id_Gestion; UI.buildForm(false, r); document.getElementById('cMonto').value = r.Comprobacion_Monto||''; document.getElementById('cProveedor').value = r.Comprobacion_Proveedor||''; document.getElementById('cExpedientes').value = r.Comprobacion_Expedientes||'1'; document.getElementById('cCantEntregada').value = r.Comprobacion_Cantidad_Entregada||''; document.getElementById('sectionComprobacion').classList.toggle('hidden', r.Estatus_Actual!=='COMPROBADA'); document.getElementById('itemsContainer').innerHTML=''; try{ JSON.parse(r.Inv_Items_JSON).forEach(i=>UI.appendItemRow(i));
+    }catch(e){} document.getElementById('modalForm').classList.remove('hidden'); 
+        const evRes = await API.request({tipoRegistro:"GET_EVIDENCIAS", Id_Gestion: r.Id_Gestion});
+        if(evRes && evRes.files) UI.renderEvidenceFiles(evRes.files);
+    },
+    async saveForm(){ const items = UI.collectItems();
+        const p = { tipoRegistro: Store.isEditMode?"ACTUALIZAR":"GESTION", view: Store.currentView, Modulo: Store.currentView, usuarioSesion: Store.session.user, Inv_Items_JSON: JSON.stringify(items) }; if(Store.isEditMode) p.Id_Gestion = Store.currentEditId;
+        ['fFecha:Fecha_Recepcion','fCanal:Canal_Entrada','fEstatus:Estatus_Actual','fNombre:Nombre_Solicitante','fTelefono:Telefono_Solicitante','fMunicipio:Municipio','fColonia:Colonia','fSeccion:Seccion','fDesc:Descripcion_Necesidad','fInvTipo:Inv_Mov_Type','fInvArea:Inv_Area'].forEach(x=>{ const [id,k] = x.split(':'); const el = document.getElementById(id); if(el) p[k] = el.value; });
+        if(p.Estatus_Actual === 'COMPROBADA'){ p.Comprobacion_Monto = document.getElementById('cMonto').value;
+        p.Comprobacion_Proveedor = document.getElementById('cProveedor').value; p.Comprobacion_Expedientes = document.getElementById('cExpedientes').value; p.Comprobacion_Cantidad_Entregada = document.getElementById('cCantEntregada').value; p.generarPDF = true; }
+        
+        UI.toggleLoader(true);
+        try { const r = await API.request(p); 
+            const uploadQueue = [];
+            const fileEvid = document.getElementById('evidFile').files[0];
+            const fileComp = document.getElementById('evidFileComprobacion') ? document.getElementById('evidFileComprobacion').files[0] : null;
+            if(fileEvid) uploadQueue.push({file:fileEvid, type:document.getElementById('evidType').value});
+            if(fileComp) uploadQueue.push({file:fileComp, type:'COMPROBACION'});
+            const uploadNext = async () => {
+                if(uploadQueue.length === 0) { done(r); return; }
+                const item = uploadQueue.shift();
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    await fetch(CONFIG.API_URL,{method:"POST",body:JSON.stringify({tipoRegistro:"EVIDENCIA_FILE", Id_Gestion:r.Id_Gestion||Store.currentEditId, fileName:item.file.name, mimeType:item.file.type, base64:reader.result.split(',')[1], tipoEvidencia:item.type, notas:"Carga", usuarioSesion:Store.session.user})});
+                    uploadNext();
+                };
+                reader.readAsDataURL(item.file);
+            };
+            
+            if(r.ok) { if(uploadQueue.length>0) uploadNext(); else done(r); }
+            else alert("Error: " + r.message);
+        } catch(e){ alert("Error de red"); } finally { if(!document.getElementById('evidFile').files[0]) UI.toggleLoader(false); }
+        function done(r){ UI.toggleLoader(false); UI.closeModal('modalForm'); if(r.pdfUrl) window.open(r.pdfUrl, '_blank'); if(Store.currentView==='dashboard') App.loadDashboard(); else App.fetchData(); }
+    }
+}; document.addEventListener('DOMContentLoaded', ()=>UI.init());
+</script>
+</body>
+</html>
